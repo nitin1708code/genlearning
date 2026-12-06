@@ -9,6 +9,9 @@ node_modules/
 dist/
 build/
 
+# Independent repository checkout
+chess-academy/
+
 # Logs
 npm-debug.log*
 yarn-debug.log*

@@ -1,4 +1,4 @@
-const CACHE_NAME = "gen-learning-shell-v2";
+const CACHE_NAME = "gen-learning-shell-v3";
 const APP_SHELL = [
   "/",
   "/manifest.webmanifest",

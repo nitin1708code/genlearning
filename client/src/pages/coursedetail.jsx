@@ -67,6 +67,7 @@ const CourseDetail = () => {
       }
 
       try {
+        await checkPayment(course.id).catch(error => setError(error.message));
         const response = await fetch(
           `${API_URL}/api/enrollments/my`,
           {
@@ -103,6 +104,26 @@ const CourseDetail = () => {
   // ENROLL
   // ========================================
 
+  const checkPayment = async (id = course.id) => {
+    const response = await fetch(API_URL + "/api/payments/reconcile", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + localStorage.getItem("genlearningToken") },
+      body: JSON.stringify({ courseId: id }),
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.message || "Unable to check payment. Please retry.");
+    if (data.enrolled) setIsEnrolled(true);
+    return data.enrolled;
+  };
+  const retryPayment = async () => {
+    setEnrolling(true);
+    try {
+      if (await checkPayment()) { setError(""); navigate("/dashboard"); }
+      else setError("Payment has not been confirmed yet. If money was deducted, wait and check again before paying.");
+    } catch (error) { setError(error.message); }
+    finally { setEnrolling(false); }
+  };
+
   const handleEnroll = async () => {
     const token = localStorage.getItem(
       "genlearningToken"
@@ -123,6 +144,7 @@ const CourseDetail = () => {
     try {
       setEnrolling(true);
       setError("");
+      if (await checkPayment()) { setEnrolling(false); navigate("/dashboard"); return; }
 
       // ========================================
       // CREATE RAZORPAY ORDER
@@ -170,7 +192,9 @@ const CourseDetail = () => {
 
         order_id: orderData.order.id,
 
+        modal: { ondismiss: () => setEnrolling(false) },
         handler: async function (response) {
+          try {
           // ========================================
           // VERIFY PAYMENT
           // ========================================
@@ -210,6 +234,9 @@ const CourseDetail = () => {
           setIsEnrolled(true);
 
           navigate("/dashboard");
+          } catch (error) {
+            setError("Payment confirmation could not be completed. Use Check payment before paying again.");
+          } finally { setEnrolling(false); }
         },
 
         prefill: {
@@ -312,6 +339,8 @@ const CourseDetail = () => {
 
   return (
     <main className="course-detail-page">
+      {error && <div role="alert" className="course-detail-container"><p>{error}</p></div>}
+      {!isEnrolled && localStorage.getItem("genlearningToken") && <div className="course-detail-container"><button type="button" disabled={enrolling} onClick={retryPayment}>Check payment</button></div>}
 
       {/* ========================================
           HERO

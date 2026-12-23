@@ -30,6 +30,7 @@ app.use(
   })
 );
 
+app.post("/api/payments/webhook", express.raw({ type: "application/json", limit: "100kb" }), paymentRoutes.webhook);
 app.use(express.json({ limit: "20kb" }));
 app.use("/api/courses", coursesRoutes);
 app.use(

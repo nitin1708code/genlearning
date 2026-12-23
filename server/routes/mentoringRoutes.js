@@ -6,6 +6,7 @@ const { Resend } = require("resend");
 const router = express.Router();
 const db = require("../config/db");
 const protect = require("../middleware/authMiddleware");
+const { validSlot, withSlotLock, conflicts, confirmBooking } = require("../services/bookingSlots");
 const publicFormLimiter = require("../middleware/publicFormLimiter");
 
 const escapeHtml = (value) => String(value ?? "").replace(/[&<>\"']/g, (char) => ({
@@ -605,7 +606,7 @@ router.post("/book", protect, async (req, res) => {
       });
     }
 
-    if (!booking_date || !booking_time || !subject) {
+    if (!validSlot(booking_date, booking_time) || typeof subject !== "string" || !subject.trim() || subject.length > 150) {
       return res.status(400).json({
         success: false,
         message: "Date, time and subject are required.",
@@ -614,27 +615,17 @@ router.post("/book", protect, async (req, res) => {
 
     const price = PLANS["single-session"].prices[class_level];
 
-    const [existing] = await db.query(
-      `SELECT id FROM mentoring_bookings
-       WHERE booking_date = ? AND booking_time = ?
-       AND status IN ('pending', 'confirmed') LIMIT 1`,
-      [booking_date, booking_time]
-    );
-
-    if (existing.length) {
-      return res.status(409).json({
-        success: false,
-        message: "This time slot is already booked.",
-      });
-    }
-
     const order = await razorpay.orders.create({
       amount: price * 100,
       currency: "INR",
       receipt: `mentor_${userId}_${Date.now()}`,
     });
 
-    const [result] = await db.query(
+    const result = await withSlotLock(db, booking_date, async connection => {
+      if (await conflicts(connection, booking_date, booking_time)) {
+        const error = new Error("This time slot is already booked."); error.status = 409; throw error;
+      }
+    const [inserted] = await connection.query(
       `INSERT INTO mentoring_bookings (
         user_id, duration_minutes, price, booking_date, booking_time,
         status, razorpay_order_id, subject, custom_topic
@@ -651,6 +642,9 @@ router.post("/book", protect, async (req, res) => {
         custom_topic || null,
       ]
     );
+
+      return inserted;
+    });
 
     return res.status(201).json({
       success: true,
@@ -672,9 +666,9 @@ router.post("/book", protect, async (req, res) => {
     });
   } catch (error) {
     console.error("Mentoring booking error:", error);
-    return res.status(500).json({
+    return res.status(error.status || 500).json({
       success: false,
-      message: "Failed to create mentoring payment.",
+      message: error.status === 409 ? error.message : "Failed to create mentoring payment.",
     });
   }
 });
@@ -722,8 +716,8 @@ router.post("/verify-payment", protect, async (req, res) => {
     const booking = bookings[0];
 
     if (booking.status === "confirmed") {
-      return res.status(409).json({
-        success: false,
+      return res.json({
+        success: true,
         message: "Payment already verified.",
       });
     }
@@ -760,18 +754,9 @@ router.post("/verify-payment", protect, async (req, res) => {
       });
     }
 
-    const [updateResult] = await db.query(
-      `UPDATE mentoring_bookings
-       SET razorpay_payment_id = ?, razorpay_signature = ?, status = 'confirmed'
-       WHERE id = ? AND user_id = ? AND status = 'pending'`,
-      [razorpay_payment_id, razorpay_signature, booking.id, userId]
-    );
-
-    if (!updateResult.affectedRows) {
-      return res.status(409).json({
-        success: false,
-        message: "Booking status changed. Please refresh your bookings.",
-      });
+    const status = await confirmBooking(db, booking, razorpay_payment_id, razorpay_signature);
+    if (status === "payment_review") {
+      return res.status(409).json({ success: false, message: "Payment received, but this slot is no longer available. Contact support for rescheduling or a refund. Do not pay again." });
     }
 
     const [users] = await db.query(
@@ -838,7 +823,7 @@ router.get("/my-bookings", protect, async (req, res) => {
       `SELECT id, duration_minutes, price, booking_date, booking_time,
               status, razorpay_order_id, razorpay_payment_id, created_at
        FROM mentoring_bookings
-       WHERE user_id = ? AND status = 'confirmed'
+       WHERE user_id = ? AND status IN ('confirmed','payment_review')
        ORDER BY booking_date DESC, booking_time DESC`,
       [req.user.userId]
     );

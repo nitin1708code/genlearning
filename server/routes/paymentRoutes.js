@@ -6,11 +6,12 @@ const crypto = require("crypto");
 const router = express.Router();
 const db = require("../config/db");
 const protect = require("../middleware/authMiddleware");
+const { validWebhook, settleCoursePayment, reconcileCourse } = require("../services/coursePayments");
 
-const razorpay = new Razorpay({
+const razorpay = process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET ? new Razorpay({
   key_id: process.env.RAZORPAY_KEY_ID,
   key_secret: process.env.RAZORPAY_KEY_SECRET,
-});
+}) : null;
 
 const isPositiveInteger = (value) =>
   (typeof value === "number" || typeof value === "string") &&
@@ -96,6 +97,7 @@ router.post("/create-order", protect, async (req, res) => {
       });
     }
 
+    await reconcileCourse(db, razorpay, userId, course.id);
     const [existing] = await db.query(
       `SELECT id
        FROM enrollments
@@ -115,6 +117,7 @@ router.post("/create-order", protect, async (req, res) => {
       amount,
       currency: "INR",
       receipt: `course_${course.id}_user_${userId}`,
+      notes: { product: "course" },
     });
 
     await db.query(
@@ -254,8 +257,8 @@ router.post("/verify-payment", protect, async (req, res) => {
       await connection.rollback();
       transactionStarted = false;
 
-      return res.status(409).json({
-        success: false,
+      return res.json({
+        success: true,
         message: "Payment already verified.",
       });
     }
@@ -344,4 +347,33 @@ router.post("/verify-payment", protect, async (req, res) => {
   }
 });
 
+
+router.post("/reconcile", protect, async (req, res) => {
+  if (!razorpay) return res.status(503).json({ success: false, message: "Payment service is unavailable." });
+  if (!isPositiveInteger(req.body.courseId)) return res.status(400).json({ success: false, message: "Invalid course." });
+  try {
+    const enrolled = await reconcileCourse(db, razorpay, req.user.userId, Number(req.body.courseId));
+    return res.json({ success: true, enrolled });
+  } catch (error) {
+    console.error("Payment reconciliation failed:", error.message);
+    return res.status(503).json({ success: false, message: "We could not check your payment. Please retry before paying again." });
+  }
+});
+router.webhook = async (req, res) => {
+  if (!process.env.RAZORPAY_WEBHOOK_SECRET) return res.sendStatus(503);
+  if (!validWebhook(req.body, req.headers["x-razorpay-signature"], process.env.RAZORPAY_WEBHOOK_SECRET)) return res.sendStatus(400);
+  try {
+    const event = JSON.parse(req.body.toString("utf8"));
+    if (event.event !== "payment.captured") return res.sendStatus(200);
+    const payment = event.payload?.payment?.entity;
+    if (!payment || !razorpay) return res.sendStatus(503);
+    const actual = await razorpay.payments.fetch(payment.id);
+    const handled = await settleCoursePayment(db, actual);
+    if (!handled && actual.notes?.product === "course") return res.sendStatus(503);
+    return res.sendStatus(200);
+  } catch (error) {
+    console.error("Payment webhook failed:", error.message);
+    return res.sendStatus(503);
+  }
+};
 module.exports = router;

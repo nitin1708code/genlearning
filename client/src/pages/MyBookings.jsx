@@ -135,6 +135,7 @@ const MyBookings = () => {
   // =====================================================
 
   const getStatusLabel = (status) => {
+    if (status === "payment_review") return "Payment received — contact support to reschedule or request a refund";
     if (status === "confirmed") {
       return "Confirmed";
     }

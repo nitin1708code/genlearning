@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { distanceMeters, orderItems, validateCheckout, initialMenu, cafePageTitle } from './model.js';
+test('browser title uses the cafe name and QR table', () => assert.equal(cafePageTitle('Blue Cup Cafe', 7), 'Blue Cup Cafe | Table 7 Menu'));
+test('location distance stays near zero at cafe coordinates', () => assert.ok(distanceMeters(26.8467, 80.9462, 26.8467, 80.9462) < 1));
+test('outside a 100m radius is detectable', () => assert.ok(distanceMeters(26.8467, 80.9462, 26.8567, 80.9462) > 100));
+test('out of stock items cannot enter checkout', () => assert.throws(() => orderItems({ brownie: 1 }, initialMenu)));
+test('valid order totals use current menu prices', () => assert.equal(orderItems({ latte: 2 }, initialMenu)[0].price, 220));
+test('checkout rejects an invalid phone when required', () => assert.throws(() => validateCheckout({ phone: '123', phoneRequired: true, items: [{id:'latte'}], online: true }), /10-digit/));
+test('checkout rejects offline order and expired trial', () => { assert.throws(() => validateCheckout({ phone: '', items: [{id:'latte'}], online: false }), /offline/); assert.throws(() => validateCheckout({ phone: '', items: [{id:'latte'}], online: true, trialEnds: Date.now()-1 }), /paused/); });

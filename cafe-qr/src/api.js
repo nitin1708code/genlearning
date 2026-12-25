@@ -80,3 +80,14 @@ export async function saveOwnerSettings(config) {
   const session = ownerSession();
   return request(`/rest/v1/cafes?id=eq.${session.cafe.id}`, { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ name: config.name, radius_m: Number(config.radius), latitude: config.lat === '' ? null : Number(config.lat), longitude: config.lng === '' ? null : Number(config.lng), location_enabled: config.locationEnabled, phone_required: config.phoneRequired }) }, session.access_token);
 }
+
+export async function uploadMenuPhoto(file) {
+  if (!['image/jpeg','image/png','image/webp'].includes(file.type)) throw new Error('Choose a JPG, PNG or WebP photo.');
+  if (file.size > 5*1024*1024) throw new Error('Choose a photo smaller than 5 MB.');
+  const session=ownerSession();
+  if(!session?.access_token) throw new Error('Please sign in again.');
+  const ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[file.type];
+  const path=session.cafe.id+'/'+crypto.randomUUID()+'.'+ext;
+  await request('/storage/v1/object/cafe-menu/'+path,{method:'POST',headers:{'Content-Type':file.type,'Cache-Control':'max-age=31536000'},body:file},session.access_token);
+  return base+'/storage/v1/object/public/cafe-menu/'+path;
+}

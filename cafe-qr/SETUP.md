@@ -1,5 +1,11 @@
 # Cafe QR app setup and next steps
 
+## Menu photo upload
+
+Owner → Menu → Add/Edit item → Upload item photo accepts JPG, PNG and WebP up to 5 MB. Wait for the preview, then save the menu item. Photos use a responsive 4:3 center-cropped frame without stretching; the editor preview shows the entire image. Original files are uploaded without compression. Replacing a photo does not delete the old stored file.
+
+The connected Supabase project has the `cafe-menu` public image bucket and `cafe_menu_owner_insert` policy applied. Uploads are restricted to the authenticated owner's cafe-ID folder. Customers can read the public menu photos. Frontend changes require Git push and Vercel deployment. End-to-end file upload still needs a browser test with an owner account.
+
 ## Current status
 
 The app is **public for customer testing** at https://genlearning-cafe-qr.pleasantluck256.chatgpt.site. Customer QR links open without ChatGPT or cafe login. The `/owner` dashboard requires the assigned Supabase owner email and password. Public access was approved and enabled on 24 December 2026.

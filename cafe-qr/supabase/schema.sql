@@ -1,4 +1,8 @@
 -- Run in a dedicated Supabase project SQL Editor.
+-- Public menu photos; only the assigned cafe owner may upload into its folder.
+insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
+values('cafe-menu','cafe-menu',true,5242880,array['image/jpeg','image/png','image/webp'])
+on conflict (id) do nothing;
 create extension if not exists pgcrypto;
 create table public.cafes (
  id uuid primary key default gen_random_uuid(), slug text unique not null check (slug ~ '^[a-z0-9-]+$'), name text not null,
@@ -101,3 +105,5 @@ begin
 end $$;
 revoke all on function public.place_cafe_order(text,integer,jsonb,text,text,boolean,double precision,double precision) from public;
 grant execute on function public.place_cafe_order(text,integer,jsonb,text,text,boolean,double precision,double precision) to anon,authenticated;
+
+create policy cafe_menu_owner_insert on storage.objects for insert to authenticated with check (bucket_id='cafe-menu' and exists(select 1 from public.cafes c where c.id::text=(storage.foldername(storage.objects.name))[1] and c.owner_id=auth.uid()));

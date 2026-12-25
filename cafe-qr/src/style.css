@@ -2,3 +2,5 @@
 .owner-gate{min-height:100vh;display:grid;place-items:center;background:#f7f5ee;padding:24px}.owner-gate form{background:#fff;padding:36px;width:min(100%,440px);border:1px solid #e3ddd0;border-radius:10px}.owner-gate h1{font:40px Georgia,serif}.owner-logout{position:fixed;right:18px;top:18px;background:#423a2b;color:#fff;border:0;border-radius:24px;padding:10px 16px;z-index:20}
 .customer-only .hero,.customer-only .welcome-bar,.customer-only .story,.customer-only footer{display:none}.customer-only .menu-section{padding-top:28px}.customer-only .section-heading h2{margin-bottom:16px}
 .brand>span:last-child{max-width:min(55vw,420px);overflow-wrap:anywhere;line-height:1.05}.brand small{line-height:1.5}
+
+.new-order-popup{position:fixed;right:20px;bottom:20px;z-index:70;background:#fff;border:2px solid #ce7b4b;border-radius:16px;padding:22px;box-shadow:0 12px 45px #0003;display:flex;gap:14px;width:min(390px,calc(100vw - 32px))}.new-order-popup button{margin:4px}.order-detail{max-height:85dvh;overflow:auto}.order-detail li{padding:10px 0}

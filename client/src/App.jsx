@@ -9,16 +9,17 @@ import {
 import MainLayout from "./layouts/MainLayout";
 import ProtectedRoute from "./components/ProtectedRoute";
 import ScrollToTop from "./components/ScrollToTop";
-import Home from "./pages/Home";
-import PrivacyPolicy from "./pages/PrivacyPolicy";
-import Terms from "./pages/Terms";
-import Mentoring from "./pages/Mentoring";
-import MyBookings from "./pages/MyBookings";
-import MentoringBooking from "./pages/MentoringBooking";
-import Training from "./pages/Training";
-import MyPackages from "./pages/MyPackages";
-import MentorPopup from "./components/MentorPopup";
+import RouteSeo from "./components/RouteSeo";
 // Lazy-loaded pages
+const Home = lazy(() => import("./pages/Home"));
+const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
+const Terms = lazy(() => import("./pages/Terms"));
+const Mentoring = lazy(() => import("./pages/Mentoring"));
+const MyBookings = lazy(() => import("./pages/MyBookings"));
+const MentoringBooking = lazy(() => import("./pages/MentoringBooking"));
+const Training = lazy(() => import("./pages/Training"));
+const MyPackages = lazy(() => import("./pages/MyPackages"));
+const MentorPopup = lazy(() => import("./components/MentorPopup"));
 const Courses = lazy(() => import("./pages/Courses"));
 const CourseDetail = lazy(() => import("./pages/coursedetail"));
 const Services = lazy(() => import("./pages/Services"));
@@ -55,11 +56,14 @@ const App = () => {
 
   <ScrollToTop />
 
-  <MentorPopup />
+  <RouteSeo />
+
+  <Suspense fallback={null}><MentorPopup /></Suspense>
 
   <Suspense fallback={<PageLoader />}>
 
         <Routes>
+          <Route path="*" element={<main style={{ padding: "4rem" }}><h1>Page not found</h1><a href="/">Return to home</a></main>} />
 
           <Route element={<MainLayout />}>
 

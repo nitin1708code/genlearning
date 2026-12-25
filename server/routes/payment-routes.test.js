@@ -14,6 +14,7 @@ test("server payment routes load without Razorpay keys and direct enrollment is 
   require.cache[authPath] = { id: authPath, loaded: true, exports: (req, res, next) => { req.user = { userId: 1 }; next(); } };
   const payments = require("./paymentRoutes");
   const app = express();
+  app.post("/webhook", express.raw({ type: "application/json" }), payments.webhook);
   app.use(express.json());
   app.use("/enrollments", require("./enrollments"));
   app.use("/payments", payments);
@@ -25,6 +26,20 @@ test("server payment routes load without Razorpay keys and direct enrollment is 
     assert.equal(denied.status, 403);
     const unavailable = await fetch(base + "/payments/reconcile", { method: "POST", headers: { "Content-Type": "application/json" }, body: '{"courseId":1}' });
     assert.equal(unavailable.status, 503);
+    process.env.RAZORPAY_WEBHOOK_SECRET = "test-webhook-secret";
+    const crypto = require("node:crypto");
+    for (const [body, signed, status] of [
+      ['{"event":"payment.authorized"}', true, 200],
+      ['{"event":"payment.authorized"}', false, 400],
+      ['null', true, 400],
+      ['{broken', true, 400],
+      ['{"event":"payment.captured","payload":{}}', true, 400],
+    ]) {
+      const signature = signed ? crypto.createHmac("sha256", process.env.RAZORPAY_WEBHOOK_SECRET).update(body).digest("hex") : "invalid";
+      const result = await fetch(base + "/webhook", { method: "POST", headers: { "Content-Type": "application/json", "x-razorpay-signature": signature }, body });
+      assert.equal(result.status, status);
+    }
+    delete process.env.RAZORPAY_WEBHOOK_SECRET;
   } finally { await new Promise(resolve => server.close(resolve)); }
 });
 
@@ -38,7 +53,7 @@ function checkoutHarness() {
     navigate() {}, isEnrolled: false, course: { id: 1, title: "Course" },
     setEnrolling: value => { state.busy = value; },
     setError: value => { state.error = value; }, setIsEnrolled() {},
-    checkPayment: async () => false, API_URL: "https://example.test", console,
+    checkPayment: async () => false, loadCheckout: async () => {}, API_URL: "https://example.test", console,
     fetch: async () => ({ ok: true, json: async () => ({ keyId: "test", order: { id: "order_1", amount: 100, currency: "INR" } }) }),
     window: { Razorpay: function(options) { state.options = options; this.open = () => {}; this.on = () => {}; } },
   };

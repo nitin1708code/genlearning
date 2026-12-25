@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { InView } from "../components/motion-primitives/in-view";
+import { loadCheckout } from "../utils/loadCheckout";
 
 const API_URL = import.meta.env.VITE_API_URL;
 
@@ -145,6 +146,7 @@ const CourseDetail = () => {
       setEnrolling(true);
       setError("");
       if (await checkPayment()) { setEnrolling(false); navigate("/dashboard"); return; }
+      await loadCheckout();
 
       // ========================================
       // CREATE RAZORPAY ORDER

@@ -185,7 +185,7 @@ router.post("/verify-payment", protect, async (req, res) => {
 
     const secret = process.env.RAZORPAY_KEY_SECRET;
 
-    if (!secret) {
+    if (!secret || !razorpay) {
       console.error("Razorpay secret is not configured.");
 
       return res.status(500).json({
@@ -364,15 +364,18 @@ router.webhook = async (req, res) => {
   if (!validWebhook(req.body, req.headers["x-razorpay-signature"], process.env.RAZORPAY_WEBHOOK_SECRET)) return res.sendStatus(400);
   try {
     const event = JSON.parse(req.body.toString("utf8"));
+    if (!event || typeof event.event !== "string") return res.sendStatus(400);
     if (event.event !== "payment.captured") return res.sendStatus(200);
     const payment = event.payload?.payment?.entity;
-    if (!payment || !razorpay) return res.sendStatus(503);
+    if (!payment || typeof payment.id !== "string" || !/^pay_[a-zA-Z0-9]+$/.test(payment.id)) return res.sendStatus(400);
+    if (!razorpay) return res.sendStatus(503);
     const actual = await razorpay.payments.fetch(payment.id);
     const handled = await settleCoursePayment(db, actual);
     if (!handled && actual.notes?.product === "course") return res.sendStatus(503);
     return res.sendStatus(200);
   } catch (error) {
     console.error("Payment webhook failed:", error.message);
+    if (error instanceof SyntaxError) return res.sendStatus(400);
     return res.sendStatus(503);
   }
 };

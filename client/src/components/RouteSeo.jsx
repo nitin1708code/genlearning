@@ -1,7 +1,7 @@
-import { Helmet } from "react-helmet-async";
+import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 
-const site = "https://genlearning.in";
+const site = "https://www.genlearning.in";
 const pages = {
   "/": ["GEN Learning | Practical Courses and Digital Services", "Learn practical technology skills, explore courses and mentoring, and find digital services from GEN Learning."],
   "/courses": ["IT Courses | GEN Learning", "Explore practical IT and coding courses at GEN Learning."],
@@ -22,14 +22,24 @@ export default function RouteSeo() {
   const publicPage = Boolean(pages[path] || /^\/(courses|services|projects)\/[^/]+$/.test(path));
   const canonical = `${site}${path}`;
 
-  return <Helmet>
-    <title>{title}</title>
-    <meta name="description" content={description} />
-    <meta name="robots" content={publicPage ? "index,follow" : "noindex,nofollow"} />
-    <link rel="canonical" href={canonical} />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonical} />
-    <meta name="twitter:card" content="summary_large_image" />
-  </Helmet>;
+  useEffect(() => {
+    document.title = title;
+    const tags = [
+      ['meta[name="description"]', 'meta', 'name', 'description', 'content', description],
+      ['meta[name="robots"]', 'meta', 'name', 'robots', 'content', publicPage ? 'index,follow' : 'noindex,nofollow'],
+      ['link[rel="canonical"]', 'link', 'rel', 'canonical', 'href', canonical],
+      ['meta[property="og:title"]', 'meta', 'property', 'og:title', 'content', title],
+      ['meta[property="og:description"]', 'meta', 'property', 'og:description', 'content', description],
+      ['meta[property="og:url"]', 'meta', 'property', 'og:url', 'content', canonical],
+    ];
+    for (const [selector, type, key, name, attribute, value] of tags) {
+      const existing = [...document.head.querySelectorAll(selector)];
+      const node = existing.shift() || document.createElement(type);
+      existing.forEach(duplicate => duplicate.remove());
+      node.setAttribute(key, name);
+      node.setAttribute(attribute, value);
+      if (!node.isConnected) document.head.appendChild(node);
+    }
+  }, [title, description, publicPage, canonical]);
+  return null;
 }

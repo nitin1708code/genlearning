@@ -1,8 +1,7 @@
-const CACHE_NAME = "gen-learning-shell-v3";
+const CACHE_NAME = "gen-learning-shell-v4";
 const APP_SHELL = [
   "/",
   "/manifest.webmanifest",
-  "/favicon.webp",
   "/pwa-icon-192.png",
   "/pwa-icon-512.png",
   "/pwa-icon-maskable-512.png",
@@ -37,7 +36,7 @@ self.addEventListener("fetch", (event) => {
   if (request.mode === "navigate") {
     event.respondWith(
       fetch(request).then((response) => {
-        if (response.ok) {
+        if (response.ok && url.pathname === "/") {
           const copy = response.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put("/", copy));
         }

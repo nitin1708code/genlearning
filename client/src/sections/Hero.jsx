@@ -2,8 +2,6 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 
-import { InView } from "../components/motion-primitives/in-view";
-import { TextEffect } from "../components/motion-primitives/text-effect";
 import AnnouncementSlider from "../components/AnnouncementSlider";
 import "./Hero.css";
 
@@ -134,59 +132,20 @@ const Hero = () => {
       <div className="hero-container">
 
         {/* LEFT CONTENT */}
-        <InView
-          className="hero-content"
-          variants={{
-            hidden: {
-              opacity: 0,
-              y: 30,
-              scale: 0.98,
-              filter: "blur(4px)",
-            },
-            visible: {
-              opacity: 1,
-              y: 0,
-              scale: 1,
-              filter: "blur(0px)",
-            },
-          }}
-          transition={{
-            duration: 0.9,
-            ease: "easeInOut",
-          }}
-          viewOptions={{
-            margin: "0px 0px -100px 0px",
-          }}
-        >
+        <div className="hero-content">
           <div className="hero-badge">
             <span className="hero-badge-dot"></span>
             Learn • Build • Grow
           </div>
 
           <h1 className="hero-title">
-            <TextEffect per="word" delay={0.2}>
-              Build Your
-            </TextEffect>{" "}
-
-            <span>
-              <TextEffect per="word" delay={0.75}>
-                Future
-              </TextEffect>
-            </span>{" "}
-
-            <TextEffect per="word" delay={1.2}>
-              With Technology.
-            </TextEffect>
+            Build Your <span>Future</span> With Technology.
           </h1>
 
-          <TextEffect
-            per="word"
-            delay={1.7}
-            className="hero-description"
-          >
+          <p className="hero-description">
             Learn practical IT skills and get professional digital
             solutions for your business — all in one place.
-          </TextEffect>
+          </p>
 
           <div className="hero-actions">
             <Link
@@ -213,34 +172,10 @@ const Hero = () => {
               <p>Practical skills for the real world.</p>
             </div>
           </div>
-        </InView>
+        </div>
 
         {/* RIGHT SIDE - AUTOMATIC CAROUSEL */}
-        <InView
-          className="hero-visual"
-          variants={{
-            hidden: {
-              opacity: 0,
-              x: 60,
-              scale: 0.98,
-              filter: "blur(4px)",
-            },
-            visible: {
-              opacity: 1,
-              x: 0,
-              scale: 1,
-              filter: "blur(0px)",
-            },
-          }}
-          transition={{
-            duration: 0.9,
-            delay: 0.15,
-            ease: "easeInOut",
-          }}
-          viewOptions={{
-            margin: "0px 0px -100px 0px",
-          }}
-        >
+        <div className="hero-visual">
           <div
             className="hero-carousel"
             role="region"
@@ -261,7 +196,7 @@ const Hero = () => {
             <div className="hero-carousel-image-wrapper">
 
               {/* BACKGROUND: colored tone, with the photo on top if it loads */}
-              <AnimatePresence mode="wait">
+              <AnimatePresence mode="wait" initial={false}>
                 <motion.div
                   key={slide.id}
                   className={`hero-carousel-bg hero-tone-${slide.tone}`}
@@ -273,6 +208,7 @@ const Hero = () => {
                   {showImage && (
                     <img
                       src={slide.image}
+                      fetchPriority={currentSlide === 0 ? "high" : "auto"}
                       alt=""
                       className="hero-carousel-image"
                       onError={handleImageError}
@@ -286,7 +222,7 @@ const Hero = () => {
 
               {/* SLIDE TEXT */}
               <div className="hero-carousel-caption">
-                <AnimatePresence mode="wait">
+                <AnimatePresence mode="wait" initial={false}>
                   <motion.div
                     key={slide.id}
                     initial={{ opacity: 0, y: 15 }}
@@ -379,7 +315,7 @@ const Hero = () => {
               ))}
             </div>
           </div>
-        </InView>
+        </div>
 
       </div>
     </section>

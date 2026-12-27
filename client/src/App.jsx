@@ -10,8 +10,27 @@ import MainLayout from "./layouts/MainLayout";
 import ProtectedRoute from "./components/ProtectedRoute";
 import ScrollToTop from "./components/ScrollToTop";
 import RouteSeo from "./components/RouteSeo";
+
+function lazyGooglePage(loadPage) {
+  return lazy(async () => {
+    const [{ default: Page }, { GoogleOAuthProvider }] = await Promise.all([
+      loadPage(),
+      import("@react-oauth/google"),
+    ]);
+    return {
+      default: () => (
+        <GoogleOAuthProvider clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID}>
+          <Page />
+        </GoogleOAuthProvider>
+      ),
+    };
+  });
+}
+
 // Lazy-loaded pages
-const Home = lazy(() => import("./pages/Home"));
+const loadHome = () => import("./pages/Home");
+const initialHome = window.location.pathname === "/" ? loadHome() : null;
+const Home = lazy(() => initialHome ?? loadHome());
 const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
 const Terms = lazy(() => import("./pages/Terms"));
 const Mentoring = lazy(() => import("./pages/Mentoring"));
@@ -28,9 +47,9 @@ const Projects = lazy(() => import("./pages/Projects"));
 const ProjectDetails = lazy(() => import("./pages/ProjectDetails"));
 const About = lazy(() => import("./pages/About"));
 const Contact = lazy(() => import("./pages/Contact"));
-const Login = lazy(() => import("./pages/Login"));
+const Login = lazyGooglePage(() => import("./pages/Login"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
-const Register = lazy(() => import("./pages/Register"));
+const Register = lazyGooglePage(() => import("./pages/Register"));
 const Profile = lazy(() => import("./pages/Profile"));
 const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
 

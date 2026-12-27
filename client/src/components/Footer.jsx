@@ -11,7 +11,9 @@ const Footer = () => {
           <div className="footer-brand">
             <Link to="/" className="footer-logo">
               <img
-                src="/logo.webp"
+                src="/logo-optimized.webp"
+                loading="lazy"
+                decoding="async"
                 alt="GEN Learning"
                 className="footer-logo-image"
                 width="169"

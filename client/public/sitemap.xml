@@ -2,50 +2,50 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 
   <url>
-    <loc>https://genlearning.in/</loc>
+    <loc>https://www.genlearning.in/</loc>
     <priority>1.0</priority>
   </url>
 
   <url>
-    <loc>https://genlearning.in/courses</loc>
+    <loc>https://www.genlearning.in/courses</loc>
     <priority>0.9</priority>
   </url>
 
   <url>
-    <loc>https://genlearning.in/services</loc>
+    <loc>https://www.genlearning.in/services</loc>
     <priority>0.9</priority>
   </url>
 
   <url>
-    <loc>https://genlearning.in/projects</loc>
+    <loc>https://www.genlearning.in/projects</loc>
     <priority>0.8</priority>
   </url>
 
   <url>
-    <loc>https://genlearning.in/about</loc>
+    <loc>https://www.genlearning.in/about</loc>
     <priority>0.7</priority>
   </url>
 
   <url>
-    <loc>https://genlearning.in/contact</loc>
+    <loc>https://www.genlearning.in/contact</loc>
     <priority>0.7</priority>
   </url>
 
   <url>
-    <loc>https://genlearning.in/privacy</loc>
+    <loc>https://www.genlearning.in/privacy</loc>
     <priority>0.3</priority>
   </url>
 
   <url>
-    <loc>https://genlearning.in/terms</loc>
+    <loc>https://www.genlearning.in/terms</loc>
     <priority>0.3</priority>
   </url>
   
   <url>
-    <loc>https://genlearning.in/mentoring</loc>
+    <loc>https://www.genlearning.in/mentoring</loc>
     <priority>0.9</priority>
   </url>
 
 
-  <url><loc>https://genlearning.in/training</loc><priority>0.7</priority></url>
+  <url><loc>https://www.genlearning.in/training</loc><priority>0.7</priority></url>
 </urlset>

@@ -1,0 +1,17 @@
+{
+  "id": "/",
+  "name": "GEN Learning Parent Portal",
+  "short_name": "GEN Parents",
+  "description": "Stay connected with your child's academy, questions and teacher replies.",
+  "lang": "en",
+  "start_url": "/parent-portal",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#fff9f6",
+  "theme_color": "#9e3514",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

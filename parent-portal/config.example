@@ -1,0 +1,4 @@
+# Copy to .env.local inside parent-portal, alongside package.json.
+# Only public client credentials belong in VITE_ variables.
+VITE_SUPABASE_URL=
+VITE_SUPABASE_PUBLISHABLE_KEY=

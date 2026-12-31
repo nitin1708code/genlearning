@@ -1,0 +1,4 @@
+project_id = "parent-portal"
+
+[functions.portal-create-parent]
+verify_jwt = true

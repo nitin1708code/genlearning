@@ -9,14 +9,18 @@
 - Database tables, RLS and write functions: deployed. Do NOT rerun setup.sql here.
 - portal-create-parent Edge Function: deployed with JWT verification enabled.
 - Local .env.local: configured with project URL and publishable key.
-- Auth Site URL: http://127.0.0.1:5183
-- Allowed recovery URL: http://127.0.0.1:5183/account/password
+- Auth Site URL: https://portal.genlearning.in (saved and verified in Supabase).
+- Allowed recovery URLs: https://portal.genlearning.in/account/password and
+  http://127.0.0.1:5183/account/password (local testing).
 - Email/password enabled; anonymous sign-in disabled.
 - Public signup is disabled and verified through the live Auth settings endpoint.
   Only administrators can provision parent accounts. Existing users can still log in.
 - First admin: **np747560@gmail.com**. Account created, email verified, role admin,
   and access active. Browser session successfully opens the administrator dashboard.
-- Custom SMTP and public Vercel deployment are not configured.
+- Vercel project: parent-portal in np747560-9905, connected to this repository's
+  main branch and parent-portal folder. Domain: portal.genlearning.in.
+- Custom SMTP is not configured. Production deployment still needs verification;
+  the initial public URL check returned DEPLOYMENT_NOT_FOUND.
 
 ### Administrator access
 
@@ -26,7 +30,7 @@ is already created; do not repeat bootstrap or admin-setup.sql.
 
 Live checks: Auth endpoint responds 200; anonymous student reads and anonymous
 parent-account creation return 401. All five public tables have RLS enabled.
-15 automated tests and the production build passed. The Auth advisor reports
+20 automated tests and the production build passed. The Auth advisor reports
 leaked-password protection disabled; the Email provider settings confirm that this
 feature requires Pro or above and is unavailable on this project's Free plan.
 Signed-in admin dashboard and required-field validation are verified. Live database

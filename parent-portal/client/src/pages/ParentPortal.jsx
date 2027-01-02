@@ -21,6 +21,7 @@ export default function ParentPortal() {
   const [busy,setBusy] = useState(false);
   const [thread,setThread] = useState(null);
   const [reload,setReload] = useState(0);
+  const [updatesError,setUpdatesError] = useState("");
   const dialogRef = useRef(null);
   const generation = useRef(0);
   const child = account?.children.find(c => String(c.id) === String(childId));
@@ -45,6 +46,20 @@ export default function ParentPortal() {
       .finally(() => { if(current === generation.current) setLoading(false); });
     return () => { generation.current++; };
   },[childId,reload]);
+  useEffect(()=>{
+    if(!childId || loading || account?.user.admin)return;
+    let stopped=false,pending=false;
+    setUpdatesError("");
+    async function refresh(){
+      if(stopped||pending||document.visibilityState!=="visible")return;
+      pending=true;
+      try{const announcements=await api("/students/"+childId+"/updates");if(!stopped){setData(d=>({...d,announcements}));setUpdatesError("");}}
+      catch(e){if(!stopped)setUpdatesError("Could not refresh coaching updates. Please check your connection.");}
+      finally{pending=false;}
+    }
+    refresh();const timer=setInterval(refresh,20000);window.addEventListener("focus",refresh);
+    return()=>{stopped=true;clearInterval(timer);window.removeEventListener("focus",refresh);};
+  },[childId,loading,account?.user.admin,tab]);
   useEffect(() => {
     if(!thread) return;
     const previous = document.activeElement;
@@ -100,12 +115,13 @@ export default function ParentPortal() {
       <div className="pp-content">
         {error && <div className="pp-alert" role="alert">{error} <button onClick={loadAccount}>Retry</button></div>}
         {notice && <div className="pp-notice" role="status">{notice}</div>}
+        {updatesError && <div className="pp-alert" role="alert">{updatesError} Updates retry automatically.</div>}
         <div className="pp-child"><div><span className="pp-eyebrow">YOUR CHILD’S LEARNING JOURNEY</span>{account?.children.length ? <select aria-label="Selected child" value={childId} disabled={busy} onChange={e => {setChildId(e.target.value);setData(empty);setThread(null);setLoading(true);}}>{account.children.map(c => <option key={c.id} value={c.id}>{c.name} · Class {c.grade} · {c.batch}</option>)}</select>:<p>No child linked yet</p>}</div><span className="pp-code">{child ? "Admission ID: "+child.admission_code : "GEN LEARNING ACADEMY"}</span></div>
         {loading ? <Blank>Loading your family’s workspace…</Blank> : !child ? <Blank>{account?.user.admin ? <>Start by opening Add Parent to create a guardian login and link their child.</> : <>The academy needs to link your account to your child’s admission record. Please contact the coaching team. <Link to="/contact">Contact academy</Link></>}</Blank> : <>
         {showHome && <><div className="pp-stats"><article><span>Monthly attendance</span><strong>{data.attendance === null ? "—":data.attendance+"%"}</strong><small>{data.attendance === null ? "No attendance published":"Current month"}</small><CheckCircle/></article><article><span>Latest test aggregate</span><strong>{data.latestTest || "—"}</strong><small>{data.latestTest ? "Latest published result":"No results published"}</small><BarChart3/></article><article><span>Doubts answered</span><strong>{data.conversations.filter(c=>c.status==="answered").length} <em>/ {data.conversations.length}</em></strong><small>Your conversations with the academy</small><MessageSquare/></article></div><div className="pp-mobile-actions"><button className="pp-primary" onClick={()=>setTab("Ask a Doubt")}><Send size={15}/>Ask a Doubt</button><button onClick={()=>setTab("Study Notes")}><BookOpen size={15}/>Study Notes</button></div></>}
         <div className={"pp-columns "+(!showHome ? "pp-single":"")}>
           <div>
-          {(showHome || tab==="Coaching Updates") && <section><div className="pp-section-title"><h2>Coaching Updates</h2>{showHome && <button onClick={()=>setTab("Coaching Updates")}>View all updates <ArrowUpRight size={13}/></button>}</div>{data.announcements.length ? data.announcements.map(item=><article className="pp-card pp-update" key={item.id}><div><span className={"pp-tag "+(item.category==="Schedule" ? "blue":"")}>{item.category}</span><time>{item.date}</time></div><h3>{item.title}</h3><p>{item.body}</p></article>):<Blank>No coaching updates published yet.</Blank>}</section>}
+          {(showHome || tab==="Coaching Updates") && <section><div className="pp-section-title"><h2>Coaching Updates</h2>{showHome && <button onClick={()=>setTab("Coaching Updates")}>View all updates <ArrowUpRight size={13}/></button>}</div>{data.announcements.length ? data.announcements.map(item=><article className="pp-card pp-update" key={item.id}><div><span className={"pp-tag "+(item.category==="Schedule" ? "blue":"")}>{item.category}</span><time dateTime={item.published_at}>{new Date(item.published_at).toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"})}</time></div><h3>{item.title}</h3><p>{item.body}</p></article>):<Blank>No coaching updates published yet.</Blank>}</section>}
           {(showHome || tab==="Study Notes") && <section><div className="pp-section-title"><h2>Study Notes Library</h2><label className="pp-search"><Search size={14}/><input aria-label="Search notes" placeholder="Search Physics, Maths…" value={search} onChange={e=>setSearch(e.target.value)}/></label></div><div className="pp-notes">{data.notes.filter(n=>(n.title+" "+n.subject).toLowerCase().includes(search.toLowerCase())).map(note=><article className="pp-card" key={note.id}><span className="pp-size">{note.size}</span><h3>{note.title}</h3><p>{note.description}</p><footer><span>{note.subject}</span><span>Resource</span></footer></article>)}</div>{!data.notes.length && <Blank>Published notes will appear here once resource uploads are enabled.</Blank>}{data.notes.length>0 && !data.notes.some(n=>(n.title+" "+n.subject).toLowerCase().includes(search.toLowerCase())) && <Blank>No notes match your search.</Blank>}</section>}
           </div>
           {(showHome || tab==="Ask a Doubt") && <div><section className="pp-card pp-question"><h2>Send a Doubt</h2><p>Ask the academy directly.<br/>Replies appear in your conversation below.</p><form onSubmit={sendQuestion} key={childId}><label>Subject & Topic<input name="subject" required maxLength={120} placeholder="e.g., Physics — Ch 10 Lens Formula"/></label><label>Question for {child.name}<textarea name="question" required maxLength={4000} rows={4} placeholder="Type your question or worksheet number…"/></label><button className="pp-primary" disabled={busy}>{busy ? "Sending…":"Send Doubt to Academy"}<Send size={14}/></button></form></section>

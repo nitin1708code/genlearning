@@ -84,3 +84,23 @@ password login, or the complete browser flow as passed until the checks above ru
   console errors. Device installation and a full offline browser reload still
   need the manual acceptance checks in DEPLOYMENT.md on the final HTTPS domain.
 - Fresh parent password login remains pending; PWA testing does not replace it.
+# Coaching updates verification
+
+Automated PostgreSQL tests cover admin creation and publishing, title/audience validation,
+class and batch filtering, selected-child isolation (including siblings), draft privacy,
+unpublishing, recoverable removal/restoration, parent write denial, anonymous denial,
+and suspension/link revocation. Run `npm test` and `npm run build`.
+
+Manual browser acceptance:
+1. Admin > Coaching Updates: save a draft; parent must not see it.
+2. Publish to a chosen class/batch. Its linked parent sees the title, details and date
+   within 20 seconds on a visible page; a different class/batch must not see it.
+3. Edit the update, then Save as draft; verify the parent feed updates and then hides it.
+4. Publish again, Remove, then restore from Removed updates. Restoration stays draft.
+5. On a phone, check the audience controls and publish buttons; Cancel clears the editor.
+6. Disconnect while saving: retain the form and show the error; retry without duplicates.
+
+The new database tests and production build passed. Hosted schema and an admin draft
+insert were verified in a rolled-back transaction, leaving no test announcements.
+An authenticated browser round trip remains to be checked; no signed-in browser session
+was available during this change.

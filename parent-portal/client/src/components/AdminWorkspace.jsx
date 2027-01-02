@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { MessageSquare, Users, UserPlus, LogOut, KeyRound, RefreshCw, X, ChevronRight } from "lucide-react";
+import { MessageSquare, Users, UserPlus, LogOut, KeyRound, RefreshCw, X, ChevronRight, Megaphone } from "lucide-react";
 import { portalApi as api } from "../lib/portalApi";
 import AddParent from "./AddParent";
+import CoachingUpdatesAdmin from "./CoachingUpdatesAdmin";
 
 const statusLabel=status=>({submitted:"Pending reply",answered:"Answered",resolved:"Resolved"}[status] || status);
 const dateLabel=value=>new Date(value).toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"});
@@ -75,13 +76,13 @@ export default function AdminWorkspace({account,onReload,signOut,accountError}) 
   }
   return <div className="pp-shell">
     <aside className="pp-sidebar"><Link className="pp-brand" to="/"><b>G</b><span>GenLearning<small>Admin Portal</small></span></Link>
-      <nav aria-label="Academy administration">{[["Student Queries",MessageSquare],["Add Parent",UserPlus],["Students",Users]].map(([label,Icon])=><button key={label} aria-current={tab===label?"page":undefined} onClick={()=>setTab(label)}><Icon size={17}/>{label}</button>)}</nav>
+      <nav aria-label="Academy administration">{[["Student Queries",MessageSquare],["Coaching Updates",Megaphone],["Add Parent",UserPlus],["Students",Users]].map(([label,Icon])=><button key={label} aria-current={tab===label?"page":undefined} onClick={()=>setTab(label)}><Icon size={17}/>{label}</button>)}</nav>
       <div className="pp-profile"><span>{account.user.name}<small>Academy administrator</small></span><button aria-label="Sign out" onClick={signOut}><LogOut size={17}/></button></div>
     </aside>
     <div className="pp-main"><header className="pp-header"><div><span className="pp-eyebrow">ACADEMY ADMINISTRATION</span><h1>{tab}</h1></div><div className="pp-header-actions"><Link className="pp-icon" to="/account/password" aria-label="Change password"><KeyRound size={19}/></Link><button className="pp-icon" aria-label="Sign out" onClick={signOut}><LogOut size={19}/></button></div></header>
       <main className="pp-content">
         {accountError&&<div className="pp-alert" role="alert">{accountError} <button onClick={onReload}>Retry</button></div>}
-        {tab==="Add Parent"?<AddParent onLinked={onReload}/>:tab==="Students"?<>
+        {tab==="Coaching Updates"?<CoachingUpdatesAdmin students={account.children}/>:tab==="Add Parent"?<AddParent onLinked={onReload}/>:tab==="Students"?<>
           <section className="pp-card"><h2>Student directory</h2><p>Admission ID identifies the student. Parents sign in using their email address.</p>
             {account.children.length?<div className="pp-student-list">{account.children.map(child=><article key={child.id}><div><strong>{child.name}</strong><p>Admission ID: {child.admission_code} · Class {child.grade} · {child.batch}</p></div><button className="pp-secondary" onClick={()=>{setStudentId(child.id);setStatus("");setPage(0);setTab("Student Queries");}}>View queries</button></article>)}</div>:<p>No students linked yet. Start with Add Parent.</p>}
           </section>

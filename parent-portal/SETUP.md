@@ -228,3 +228,21 @@ or status, open a query to reply, or use Students > View queries. Admission ID i
 student record identifier; it is not a separate login. Parents log in with email.
 
 The inbox uses existing RLS-protected tables; no additional SQL migration is required.
+
+## Coaching updates
+
+For a NEW project, run `supabase/setup.sql` first, then
+`supabase/migrations/20270102131022_coaching_updates.sql` in SQL Editor.
+The coaching migration is already applied to the dedicated hosted parent-portal project.
+Do not rerun the initial setup on an existing database.
+
+Admin login > Coaching Updates > enter title and details > select type and audience
+(all linked students, class, or class + batch) > Publish update.
+Save as draft hides an update from parents, including a previously published update.
+Edit changes the existing update. Remove hides it; Removed updates > Restore as draft
+recovers it without immediately publishing it again.
+
+Parents see published updates matching their selected child. Updates refresh every
+20 seconds while the page is visible and when the window regains focus. They are
+in-app updates, not email or push notifications. The parent feed shows the latest 100.
+RLS restricts writing to active admins and reads to active linked families.

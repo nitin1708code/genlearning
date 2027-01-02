@@ -5,3 +5,4 @@ dist/
 .env.*
 !config.example
 *.log
+supabase/.temp/

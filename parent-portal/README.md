@@ -22,7 +22,8 @@ No MySQL, Express, custom JWT secret or service-role key is used by the frontend
 - tests/supabase.test.mjs — PostgreSQL permission tests
 
 Login, parent onboarding, child linking and private doubts are implemented.
-Academic publishing and files remain pending. There is no public sample dashboard.
+Admin coaching updates support drafts, publishing, editing, class/batch audiences and recoverable removal.
+Notes, attendance and test-result publishing remain pending. There is no public sample dashboard.
 
 ## Installable app
 
@@ -31,5 +32,5 @@ offline notice. On iPhone, use Safari > Share > Add to Home Screen. Installation
 does not remove login requirements. Student data and messages require internet
 and are never stored by the service worker. This is a web app, not an APK.
 
-Production domain planned: **https://portal.genlearning.in**.
+Production domain: **https://portal.genlearning.in**.
 See [DEPLOYMENT.md](DEPLOYMENT.md) for Vercel, DNS and Supabase steps.

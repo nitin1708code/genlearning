@@ -6,6 +6,18 @@ async function result(query) {
 }
 export async function portalApi(path,body) {
   const db=requireSupabase();
+  if(path === "/admin/updates") {
+    if(body?.action === "save") {
+      const {id,title,body:text,category,grade,batch,status}=body.update;
+      return result(db.from("portal_announcements").upsert({id,title:title.trim(),body:text.trim(),category,grade:grade||null,batch:batch||null,status},{onConflict:"id"}).select().single());
+    }
+    if(body?.action === "trash" || body?.action === "restore") {
+      return result(db.from("portal_announcements").update(body.action==="trash"?{deleted_at:new Date().toISOString()}:{deleted_at:null,status:"draft"}).eq("id",body.id).select().single());
+    }
+    let query=db.from("portal_announcements").select("*");
+    query=body?.trash?query.not("deleted_at","is",null):query.is("deleted_at",null);
+    return result(query.order("created_at",{ascending:false}).order("id").range((body?.page||0)*25,(body?.page||0)*25+24));
+  }
   if(path === "/admin/inbox") {
     const {data:{user},error}=await db.auth.getUser();
     if(error || !user) throw new Error("Please sign in again.");
@@ -47,11 +59,13 @@ export async function portalApi(path,body) {
   }
   if(path === "/students" && body) return {id:await result(db.rpc("portal_add_student",{payload:body}))};
   const parts=path.split("/").filter(Boolean);
+  if(parts[0]==="students" && parts[2]==="updates") return result(db.rpc("portal_student_updates",{child:parts[1]}).limit(100));
   if(parts[0]==="students" && parts.length===2) {
     const student=await result(db.from("portal_students").select("id").eq("id",parts[1]).maybeSingle());
     if(!student) throw new Error("Student unavailable.");
     const conversations=await result(db.from("portal_conversations").select("*").eq("student_id",parts[1]).order("created_at",{ascending:false}).limit(50));
-    return {conversations,announcements:[],notes:[],attendance:null,latestTest:null};
+    const announcements=await result(db.rpc("portal_student_updates",{child:parts[1]}).limit(100));
+    return {conversations,announcements,notes:[],attendance:null,latestTest:null};
   }
   if(parts[0]==="students" && parts[2]==="conversations" && body) return {id:await result(db.rpc("portal_write_question",{
     child:parts[1],topic:body.subject,question_text:body.question,request_key:crypto.randomUUID()
